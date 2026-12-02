@@ -208,14 +208,17 @@ router.put('/:id', verifyToken, upload.single('imagen'), async (req, res) => {
 // Eliminar receta por ID
 router.delete("/:id", verifyToken, async (req, res) => {
   try {
-    const { id } = req.params;
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({ success: false, error: "ID de receta inválido" });
+    }
 
-    const [result] = await pool.query(
+    const [, metadata] = await pool.query(
       `DELETE FROM recetas WHERE id = ?`,
       [id]
     );
 
-    if (result.affectedRows === 0) {
+    if (metadata.affectedRows === 0) {
       return res.status(404).json({ success: false, error: "Receta no encontrada" });
     }
 

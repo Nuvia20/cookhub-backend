@@ -2,8 +2,8 @@ import pool from '../config/db.js';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { AppError } from '../utils/appError.js';
-import { createUser, findUserAuthByEmail, assignRoleToUser } from '../services/userService.js';
-import { mapUserRow } from '../utils/users.js';
+import { createUser, assignRoleToUser } from '../services/userService.js';
+import { getDefaultRoleId } from '../services/authorizationService.js';
 
 export async function register(req, res, next) {
   try {
@@ -15,18 +15,18 @@ export async function register(req, res, next) {
       return res.status(400).json({ error: 'El correo ya está registrado' });
     }
 
+    const roleId = await getDefaultRoleId();
+    if (!roleId) {
+      throw new AppError('No se encontró el rol predeterminado de usuario.');
+    }
+
     // Hashear contraseña
     const password_hash = await bcrypt.hash(password, 10);
 
     // Insertar usuario
-    const [result] = await pool.query(
-      'INSERT INTO usuarios (nombre, email, password_hash) VALUES (?, ?, ?) RETURNING id',
-      [nombre, email, password_hash]
-    );
-
-    const userId = result.insertId;
-    // Asignar rol Usuario (id = 3)
-    await assignRoleToUser(userId, 3);
+    const user = await createUser({ name: nombre, email, passwordHash: password_hash });
+    const userId = user.id;
+    await assignRoleToUser(userId, roleId);
 
     res.json({
       success: true,

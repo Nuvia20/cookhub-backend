@@ -39,11 +39,11 @@ export const findUserAuthById = async (userId) => {
 };
 
 export const createUser = async ({ name, email, passwordHash }) => {
-  const [result] = await pool.query(
+  const [rows] = await pool.query(
     'INSERT INTO usuarios (nombre, email, password_hash) VALUES (?, ?, ?) RETURNING id',
     [name, email, passwordHash]
   );
-  return { id: result.insertId, nombre: name, email };
+  return { id: rows[0].id, nombre: name, email };
 };
 
 export const findUserAuthByEmail = async (email) => {

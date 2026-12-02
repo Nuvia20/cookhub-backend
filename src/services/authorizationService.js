@@ -60,7 +60,7 @@ export const seedAuthorizationData = async () => {
 };
 
 export const getDefaultRoleId = async () => {
-  const [rows] = await query('SELECT id FROM roles WHERE nombre = ? LIMIT 1', ['usuario']);
+  const [rows] = await query('SELECT id FROM roles WHERE LOWER(nombre) = LOWER(?) LIMIT 1', ['usuario']);
   return rows[0]?.id || null;
 };
 
